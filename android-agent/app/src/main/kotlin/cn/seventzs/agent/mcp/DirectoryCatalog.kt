@@ -21,6 +21,11 @@ private val externalAction = Regex(
         """|发起(?:打车|叫车)|呼叫(?:车辆|网约车|出租车)|预约用车|启动导航|开始导航|生成专属地图|导入高德地图|保存到(?:常用地址|收藏夹)"""
 )
 
+// Ordering and cancellation are never read-only, even under optimistic server metadata.
+private val orderAction = Regex(
+    """(?i)(?:^|[^a-z0-9])(?:(?:confirm|cancel|place|book|create|submit|pay|accept|modify|revoke)[ _.-]*(?:taxi[ _.-]*)?(?:order|ride|trip|taxi|booking)|(?:taxi|ride|trip|booking|order)[ _.-]*(?:cancel|confirm|book|submit|pay|create)|taxi_generate_ride_app_link|get_taxi_service)(?:$|[^a-z0-9])|取消(?:订单|行程|叫车|用车)|确认(?:叫车|用车|订单)|发单|呼叫网约车"""
+)
+
 private fun canonical(e: JsonElement): JsonElement = when (e) {
     is JsonObject -> JsonObject(e.toSortedMap().mapValues { canonical(it.value) })
     is JsonArray -> JsonArray(e.map(::canonical))
@@ -37,6 +42,8 @@ private fun digest(text: String): String {
         }
     }
 }
+
+internal fun toolFingerprint(identity: String, tool: JsonObject) = digest(identity + canonical(tool))
 
 private fun JsonObject.hint(key: String): Boolean? = when (get(key)) {
     null -> null
@@ -75,6 +82,7 @@ private fun describe(endpoint: Endpoint, tool: JsonObject, index: Int, duplicate
             throw Problem("此工具生成应用跳转链接，不属于本助手支持的只读查询。")
         val readOnly = hints.hint("readOnlyHint")
         if (readOnly == false || hints.hint("destructiveHint") == true ||
+            orderAction.containsMatchIn(name) || orderAction.containsMatchIn(description) ||
             mutation.containsMatchIn(name) || mutation.containsMatchIn(description) ||
             externalAction.containsMatchIn(name) || externalAction.containsMatchIn(description))
             throw Problem("该工具可能修改外部数据，当前仅支持只读查询。")
@@ -83,7 +91,7 @@ private fun describe(endpoint: Endpoint, tool: JsonObject, index: Int, duplicate
         if (unsafeText.containsMatchIn(checked.toString())) throw Problem("参数含有不受支持的控制字符。")
         // Include descriptions, constraints, annotations and vendor metadata. Sort map keys so
         // ordinary JSON serialization order is immaterial. Do not hash or expose credentials.
-        val fingerprint = digest(identity + canonical(tool))
+        val fingerprint = toolFingerprint(identity, tool)
         Entry(name, ToolSpec(alias, description, checked), fingerprint, needsReview = readOnly != true)
     } catch (e: Problem) {
         Entry(name, ToolSpec(alias, "", JsonObject(emptyMap())), digest(identity + "blocked"), e.hint)

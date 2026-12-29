@@ -158,6 +158,9 @@ class ToolDirectory(
                 (it.secret in endpoint.label || it.secret in endpoint.url) })
             throw Problem("服务名称或地址含有已保存的凭据。")
         val target = endpoint.url.toHttpUrlOrNull() ?: throw Problem("请核对服务地址。")
+        if (target.host.trimEnd('.').equals("mcp.amap.com", true) &&
+            target.pathSegments.any { it.contains("amap_car", ignoreCase = true) })
+            throw Problem("高德打车请使用单独的「打车询价」入口，不会替换地图服务。")
         if (change == Change.SWITCH && endpoint !in previous.inactive)
             throw Problem("保存的服务已变化，请重新选择。")
         if (change == Change.REFRESH && !previous.enabled && before?.url == endpoint.url)

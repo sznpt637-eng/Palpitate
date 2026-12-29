@@ -651,4 +651,38 @@ class DirectoryTest {
         assertEquals(1, directory.offered().size)
         assertEquals(1, fake.calls.size)
     }
+
+    @Test fun orderOperationsAndRideCredentialsNeverReachTheGenericMenu()=runTest {
+        val rejected=listOf("confirm_order","cancel_order","taxi_cancel_order","trip_cancel",
+            "taxi_generate_ride_app_link","order.confirm","confirmOrder","cancel-ride",
+            "taxi_create_order","get_taxi_service","place_order")
+        fake.tools=rejected.map { tool(it,description="处理订单") }+listOf(
+            tool("removeIt",description="取消订单"),
+            tool("order_information",description="查询订单价格"))
+        directory.refresh(endpoint)
+        val deniedEntries=directory.state.entries.filter { it.name!="order_information" }
+        assertEquals(rejected.size+1,deniedEntries.size)
+        for (entry in deniedEntries) {
+            assertNotNull(entry.name,entry.blocked)
+            denied { directory.grant(entry.fingerprint,true) }
+            denied { directory.invoke(entry.spec.name, payload, directory.revision) }
+        }
+        assertNull(directory.state.entries.last().blocked)
+        assertTrue(fake.calls.isEmpty())
+        assertTrue(directory.offered().isEmpty())
+    }
+
+    @Test fun rideEndpointCannotBeSmuggledThroughACustomConnection()=runTest {
+        val services=listOf("https://mcp.amap.com/rest/amap_car/dev/mcp",
+            "https://MCP.AMAP.COM:443/rest/amap_car/dev/mcp/",
+            "https://mcp.amap.com/rest/%61map_car/dev/mcp")
+        var discoveries=0
+        fake.fetch={discoveries++; fake.tools}
+        for (url in services) {
+            val ride=Endpoint("普通地图",url,Auth.QUERY_KEY,"mock-credential")
+            denied { directory.add(ride) }
+            denied { directory.refresh(ride) }
+        }
+        assertEquals(0,discoveries)
+    }
 }
