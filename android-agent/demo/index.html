@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>个人助手 · 离线演示</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f4;color:#183d38;font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+main{width:min(1080px,92%);margin:0 auto;padding-bottom:32px}
+header,nav,.row,.actions,.switch{display:flex;align-items:center;gap:10px}
+header{padding:28px 0 22px;font-size:19px;font-weight:700}
+small,footer,label{color:#586f69;font-size:13px}
+header small{margin-left:auto;font-weight:500}
+svg{width:38px;height:38px}
+nav{margin-bottom:24px;border-bottom:1px solid #d5dfda}
+button,select{font:inherit;color:inherit;cursor:pointer;border:none;border-radius:12px;padding:11px 18px;background:#eaf0ed;font-weight:600}
+nav button{background:none;border-radius:0;border-bottom:3px solid transparent;color:#59716b}
+nav button[aria-pressed=true]{color:#006953;border-color:#008469}
+button:enabled:hover,select:hover{filter:brightness(.95)}
+button:disabled{opacity:.43;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #c68c31}
+.grid{display:grid;grid-template-columns:1.17fr 1fr;gap:20px}
+article,aside{border-radius:24px;background:#fff;box-shadow:0 5px 20px #19383108;border:1px solid #e1eae6;overflow:hidden;min-width:0}
+.hero{background:radial-gradient(circle at top right,#216558 0%,transparent 60%),#0a4139;color:#fff;padding:28px 30px}
+.hero small{color:#b5dcd3;letter-spacing:1px}
+h1{margin:8px 0 25px;font-size:clamp(21px,2.3vw,28px);line-height:1.5}
+.row{justify-content:space-between}
+#badge{background:#c6f5d9;color:#17543e;font-size:13px;border-radius:20px;padding:3px 12px}
+#progress{height:5px;background:#ffffff30;border-radius:20px;margin:10px 0 12px;overflow:hidden}
+#bar{height:100%;background:#a2edbd;transition:width .25s}
+#title{min-height:28px;color:#edf8f5}
+.body,aside{padding:24px 30px}
+.switch{background:#eff3f1;padding:4px;gap:3px;border-radius:12px}
+.switch button{background:transparent;font-size:14px;padding:6px 15px}
+.switch [aria-pressed=true]{background:white;color:#00745c;box-shadow:0 1px 5px #1c49421a}
+select{font-size:14px;padding:9px}
+.body .row{margin-bottom:16px}
+.actions{padding-top:8px}
+.actions button{padding:12px 14px}
+#run{background:#006c59;color:#fff;flex:1}
+#cancel{color:#924b36;background:none}
+#reset{font-size:13px;padding:5px 12px}
+h2{font-size:17px;margin:0}
+#quotes{margin:15px 0 24px}
+.quote{padding:12px 16px;border-radius:14px;background:#f5f8f6;margin-top:8px;border:1px solid transparent}
+.quote strong{font-size:21px;font-variant-numeric:tabular-nums}
+.winner{border-color:#53ad91;background:#edfbf3;color:#006248}
+#log{height:205px;overflow:auto;padding:0;list-style:none;margin:12px 0 0;font-size:14px}
+li{padding:6px 0;border-top:1px solid #ecf0ee;color:#566d65}
+li:first-child{font-weight:bold;color:#00634d}
+i{display:inline-block;font:13px monospace;color:#738882;width:26px}
+.empty{font-size:14px;line-height:1.9;color:#5b736b;background:#f5f8f6;padding:20px;border-radius:12px}
+footer{margin-top:18px}
+[hidden]{display:none!important}
+@media(max-width:800px){.grid{grid-template-columns:1fr}main{max-width:550px}header{padding:18px 0}nav{margin-bottom:14px;gap:4px}nav button{flex:1;padding:9px 0;font-size:14px}.hero,.body,aside{padding:20px}header small{font-size:12px}.actions{gap:6px}.actions button{padding:11px 9px;font-size:14px}.switch button{padding:6px 9px}.body .row{flex-wrap:wrap}h1{margin-bottom:16px}}
+</style>
+<main>
+<header>
+<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#006954"/><path fill="#caffd9" d="M17 8Q18 20 29 21Q18 22 17 34Q16 22 5 21Q16 20 17 8M29 5Q29 11 35 12Q29 13 29 19Q28 13 23 12Q28 11 29 5"/></svg>
+个人助手 <small>v0.4.0 &nbsp; / &nbsp; 离线演示</small></header>
+<nav aria-label="演示场景"><button id="RIDE">打车比价</button><button id="MEAL">外卖搜索</button><button id="OPEN">打开应用</button></nav>
+<div class="grid">
+<article>
+<div class="hero">
+<div class="row"><small>本次指令</small><span id="badge"></span></div>
+<h1 id="request"></h1>
+<div class="row"><small>任务进度</small><small id="count"></small></div>
+<div id="progress"><div id="bar"></div></div>
+<div id="title" aria-live="polite"></div>
+</div>
+<div class="body">
+<div class="row" id="preference"><label>选择依据</label><div class="switch"><button id="LOW">价格最低</button><button id="FAST">时间最短</button></div></div>
+<div class="row"><label for="mode">演示权限</label><select id="mode"><option value="normal">全部允许</option><option value="deny">禁用第二个应用</option><option value="noImage">关闭数字图片识别</option></select></div>
+<div class="actions"><button id="cancel">停止</button><button id="step">单步</button><button id="run">运行示例</button></div>
+</div>
+</article>
+<aside>
+<div class="row"><h2 id="result">平台报价</h2><button id="reset">重置进度</button></div>
+<div id="quotes"></div>
+<div class="row"><h2>执行记录</h2><small>最近一步在上</small></div>
+<ol id="log"></ol>
+</aside>
+</div>
+<footer>本页回放 Android 任务引擎的离线测试记录。平台、价格和页面均为模拟数据，确认只记录本次选择。切换场景、偏好或权限会重置进度。</footer>
+</main>
+<script>
+"use strict";
+const traces=__DEMO_TRACES__;
+const $=id=>document.getElementById(id);
+let scene="RIDE", pref="LOW", index=0, timer=null, stopped=false;
+const track=()=>traces[[scene,pref,$("mode").value].join("-")];
+const current=()=>track().frames[index];
+function pause(){clearInterval(timer);timer=null}
+function reset(){pause();index=0;stopped=false;render()}
+function draw(parent,tag,content,css=""){
+ const el=document.createElement(tag);el.className=css;el.textContent=content;parent.append(el);return el;
+}
+function render(){
+ const t=track(), f=current(), phase=stopped?"STOPPED":f.phase;
+ const open=scene==="OPEN", running=phase==="RUNNING", review=phase==="REVIEW";
+ if(!running)pause();
+ for(const el of document.querySelectorAll("nav button,.switch button"))el.setAttribute("aria-pressed",el.id===scene||el.id===pref);
+ $("preference").hidden=open;
+ $("mode").options[1].text=open?"禁用示例地图":"禁用第二个应用";
+ $("mode").options[2].hidden=open;
+ $("request").textContent=t.sample;
+ $("count").textContent=f.step+" / "+t.total;
+ $("bar").style.width=f.step*100/t.total+"%";
+ $("badge").textContent=({RUNNING:timer?"执行中":index?"已暂停":"准备就绪",REVIEW:"待确认",BLOCKED:"已拦截",STOPPED:"已取消",CONFIRMED:"已确认",DONE:"已完成"})[phase];
+ $("title").textContent=stopped?"已取消，未执行后续操作":(running?"下一步 · ":"")+f.title;
+ $("cancel").hidden=!(review||running&&(timer||index));
+ $("cancel").textContent=review?"取消":"停止";
+ $("step").hidden=!running;
+ $("step").disabled=!!timer;
+ $("run").textContent=review?"确认模拟选择":!running?"重新运行":timer?"暂停":index?"继续":"运行示例";
+ $("result").textContent=open?"打开结果":"平台报价";
+ $("quotes").replaceChildren();
+ if(!f.quotes.length)draw($("quotes"),"div",open?(phase==="DONE"?"已核对示例地图首页。":phase==="BLOCKED"?"未启动示例地图。":"在模拟环境中打开地图并核对首页。"):
+ "第一家从页面文字读取金额，第二家从数字图片识别金额。收齐两家报价后才会推荐。","empty");
+ for(const q of f.quotes){
+   const win=!stopped&&f.winner===q.name;
+   const row=draw($("quotes"),"div","","quote row"+(win?" winner":""));
+   const name=draw(row,"div",q.name+(win?" · 推荐":""));
+   draw(name,"br","");draw(name,"small",q.reader+" · "+q.time+" 分钟");
+   draw(row,"strong",q.price);
+ }
+ $("log").replaceChildren();
+ if(!f.log.length)draw($("log"),"li","点「运行示例」自动播放，或点「单步」逐项检查。");
+ f.log.slice().reverse().forEach((line,i)=>{
+   const li=draw($("log"),"li","");
+   draw(li,"i",String(f.log.length-i).padStart(2,"0"));li.append(line);
+ });
+ $("log").scrollTop=0;
+}
+function step(){
+ if(!stopped&&current().phase==="RUNNING"){index++;render()}
+}
+$("step").onclick=step;
+$("cancel").onclick=()=>{stopped=true;render()};
+$("run").onclick=()=>{
+ if(timer){pause();render();return}
+ if(!stopped&&current().phase==="REVIEW"){index++;render();return}
+ if(stopped||current().phase!=="RUNNING")reset();
+ timer=setInterval(step,620);render();
+};
+$("reset").onclick=reset;
+$("mode").onchange=reset;
+for(const el of document.querySelectorAll("nav button"))el.onclick=()=>{
+ scene=el.id;if(scene==="OPEN"&&$("mode").value==="noImage")$("mode").value="normal";reset()
+};
+for(const el of document.querySelectorAll(".switch button"))el.onclick=()=>{pref=el.id;reset()};
+reset();
+</script>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>个人助手 · 语义实验</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142d33;--green:#006e57;--mute:#59716f;--line:#dfe8e4}
+body{margin:0;background:#f5f7f5;color:var(--ink);font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif}
+button,textarea{color:inherit;font:inherit}
+button{border:0;background:transparent;cursor:pointer;border-radius:10px;padding:9px 13px;font-weight:500}
+button:enabled:hover{background:#e5f2eb;color:#006750}
+button:focus-visible,textarea:focus-visible{outline:3px solid #80cfb7;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+header,section,article{background:white;border:1px solid var(--line);border-radius:20px}
+header{background:#103e3a;color:white;border:none;border-radius:0}
+.wrap{width:min(1100px,93%);margin:auto}
+.flex,.bar,.chips,.line,.top{display:flex;align-items:center;gap:10px}
+.bar,.line,.top{justify-content:space-between}
+.bar{height:68px}
+.logo{font-weight:700;font-size:18px}
+.logo span{font-weight:400;font-size:14px;color:#cbe0da}
+.live{font-size:13px;color:#ccede0}
+.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#94e5b2;margin-right:7px}
+main{padding:22px 0 30px}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;letter-spacing:-.6px}
+h2{font-size:17px}
+h3{font-size:15px}
+small,.muted,footer{font-size:13px;color:var(--mute)}
+#clear{border:1px solid #cedbd6;font-size:14px;padding:7px 13px}
+.tabs{display:flex;gap:6px;margin:15px 0;flex-wrap:wrap}
+.tabs button{background:#e9efeb;font-size:14px}
+.tabs button[aria-pressed=true]{background:#14554b;color:#fff}
+section{padding:16px 20px}
+textarea{resize:vertical;border:0;display:block;width:100%;padding:6px 0;font-size:18px;font-weight:500;line-height:1.6;min-height:56px;background:transparent}
+textarea::placeholder{font-weight:400}
+form .line{border-top:1px solid var(--line);padding-top:11px;margin-top:2px}
+#go{background:var(--green);color:white;padding:10px 24px;font-weight:700;white-space:nowrap}
+#go:enabled:hover{background:#005542}
+#count{color:var(--mute);font-size:13px}
+.chips{gap:7px;flex-wrap:wrap;padding:12px 2px 17px}
+.chips button{border:1px solid #bed6cd;border-radius:24px;background:white;color:#135a4d;font-size:13px;padding:5px 12px}
+.grid{display:grid;grid-template-columns:1fr 1.12fr;gap:16px}
+article{min-width:0;padding:22px 24px;overflow-wrap:anywhere}
+.top{margin-bottom:13px}
+.top small{background:#edf3ef;color:#38695d;padding:3px 10px;border-radius:7px}
+.track{display:flex;align-items:center;gap:10px;border-radius:12px;background:#e7f6ef;color:#0d5145;padding:14px}
+.track b{font-size:18px}
+.track em{font-style:normal;color:#40947e}
+code{font-size:12px;letter-spacing:.5px;color:#506868}
+#slots{margin-top:12px}
+.field{display:grid;grid-template-columns:82px 1fr;gap:6px;padding:6px 0;border-bottom:1px solid #edf1ef}
+.field span{color:var(--mute);font-size:14px}
+.field b{font-weight:500}
+#note{font-size:18px;font-weight:600;color:#10584a;line-height:1.6;margin:4px 0 11px}
+.price{display:grid;grid-template-columns:22px 1fr auto 77px;align-items:center;gap:9px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin:7px 0}
+.price i{font:14px monospace;color:#547570}
+.price strong{font-size:18px;font-variant-numeric:tabular-nums}
+.price small{text-align:right}
+.price.active{background:#edfaf2;border-color:#83bca8}
+#steps{font-size:13px;color:var(--mute);margin-top:12px}
+#limit{font-size:13px;color:#8e4b12;margin-top:10px}
+#history{margin-top:16px;padding:0 3px;overflow-wrap:anywhere}
+#history div{display:flex;gap:12px;align-items:baseline;padding:6px 0;border-bottom:1px solid #e3ebe6;font-size:14px}
+#history span{color:var(--mute);min-width:66px;font-size:13px}
+footer{padding:16px 2px}
+[hidden]{display:none!important}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.wrap{width:92%}.bar{height:56px}h1{font-size:21px}main{padding-top:15px}.tabs{gap:5px}.tabs button{font-size:13px;padding:7px 10px}article,section{padding:15px}textarea{font-size:16px}.chips{gap:5px}.chips button{padding:4px 9px}.hint{display:none}.price{gap:4px;padding:9px 7px;grid-template-columns:18px 1fr auto 65px;font-size:14px}.price strong{font-size:16px}.track b{font-size:16px}#clear{font-size:12px}.logo span{display:none}}
+</style>
+<header><div class="wrap bar">
+<div class="flex logo"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#267764"/><path fill="#caffd9" d="M17 8Q18 20 29 21Q18 22 17 34Q16 22 5 21Q16 20 17 8M29 5Q29 11 35 12Q29 13 29 19Q28 13 23 12Q28 11 29 5"/></svg>个人助手 <span> / 语义实验</span></div>
+<div class="live">本地运行　v0.4.0</div></div></header>
+<main class="wrap">
+<div class="line"><h1>试试助手如何理解指令</h1><button id="clear">清空上下文</button></div>
+<div class="tabs" id="tabs"></div>
+<section>
+<form id="form"><label for="query" class="muted">输入指令或接着追问</label>
+<textarea id="query" rows="2" maxlength="240" placeholder="例如，帮我打辆车"></textarea>
+<div class="line"><span id="count"></span><div class="flex"><small class="hint">Enter 解析</small><button id="go">解析指令 ↵</button></div></div></form>
+</section>
+<div class="chips" id="follow"></div>
+<div class="grid" id="output" aria-live="polite">
+<article><div class="top"><h2>意图与路由</h2><small id="turn"></small></div>
+<div class="track"><b id="intent"></b><em>→</em><b id="route"></b></div>
+<div id="slots"></div><p id="limit"></p></article>
+<article><div class="top"><h2>决策预览</h2><code id="code"></code></div>
+<div id="note"></div><div id="rows"></div><div id="steps"></div></article>
+</div>
+<div id="history"></div>
+<footer>本地规则实验，使用与 Android 端相同的 Kotlin 代码。候选报价固定为虚构样例，仅用于验证筛选与排序。此页不会联网、启动应用、设闹钟或下单。切换样例会重置任务。</footer>
+</main>
+<script>__SEMANTIC_JS__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const samples=[
+ ["打车比价","从北邮西门去北京南站，哪个平台打车最便宜，最好十分钟以内能到"],
+ ["外卖偏好","找一份三十元以内的牛肉面，最好二十分钟送到"],
+ ["条件闹钟","明天北京下雨就六点半叫我，不下雨就七点叫我"],
+ ["补充信息","帮我叫辆车"],
+ ["否定指令","不要打开微信"],
+ ["打开应用","我想刷会抖音"],
+ ["普通问答","为什么打不开微信？"]
+];
+const turns=[];
+function add(parent,tag,text,cls=""){
+ const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el
+}
+function edit(){ $("count").textContent=$("query").value.length+" / 240";$("go").disabled=!$("query").value.trim() }
+function field(k,v){const el=add($("slots"),"div","","field");add(el,"span",k);add(el,"b",v)}
+function clear(){
+ resetLab();turns.length=0;$("history").replaceChildren();$("query").value="";edit();
+ $("output").hidden=true;$("follow").textContent="上下文已清空，输入新指令开始。";
+ for(const t of $("tabs").children)t.setAttribute("aria-pressed",false)
+}
+function render(input) {
+ if(!input.trim())return;
+ const d=readTask(input);
+ $("query").value="";edit();$("output").hidden=false;
+ $("turn").textContent=d.turn;$("route").textContent=d.route;$("intent").textContent=d.goal;
+ $("code").textContent=d.code;$("note").textContent=d.note;
+ $("slots").replaceChildren();field("本轮输入",input);
+ d.fields.forEach(pair=>field(...pair));
+ if(d.limits.length)field("硬性条件",d.limits.join(" · "));
+ if(d.pref.length)field("排序偏好",d.pref.join(" · "));
+ if(d.needs.length)field("还缺",d.needs.join("、"));
+ $("limit").textContent=d.confirm?"若接入真实执行，需另行确认。实验只预览。":"";
+ $("rows").replaceChildren();
+ if(d.rows.length) {
+  add($("rows"),"small","虚构报价 · 按本轮条件排序");
+  d.rows.forEach(([name,price,time],i)=>{
+   const chosen=d.chosen===i;
+   const r=add($("rows"),"div","","price"+((chosen||d.chosen===-1&&i===0)?" active":""));
+   add(r,"i",String(i+1));add(r,"b",name+(chosen?" · 已选":""));add(r,"strong","¥"+price);add(r,"small",time+" 分钟")
+  })
+ }
+ $("steps").textContent=d.steps.join(" → ");
+ $("follow").replaceChildren();add($("follow"),"small","接着试");
+ let options=["算了"];
+ if(d.rows.length)options=["换成最快的","换成最便宜的","预算改成30元",d.rows.length>1?"选第二个":"选第一个",...(d.code.includes("RIDE")?["改去北京西站"]:[]),"算了"];
+ else if(d.needs.length)options=[({"出发地":"从北邮西门出发","目的地":"去北京南站","餐品":"我想吃牛肉面","城市":"北京","闹钟时间":"改成七点半","雨天时间":"有雨六点半","无雨时间":"没雨七点"})[d.needs[0]],"算了"];
+ else if(d.code==="RAIN_ALARM")options=["没雨改成七点半","有雨改成六点","算了"];
+ else if(d.code==="SET_ALARM")options=["改成七点半","算了"];
+ else if(d.turn==="清空上下文")options=["换成最快的","打开微信","帮我打辆车"];
+ else if(d.pref.length)options=["预算改成35元","算了"];
+ options.forEach(x=>add($("follow"),"button",x).onclick=()=>render(x));
+ if(d.turn==="清空上下文"||d.turn==="新任务")turns.length=0;
+ turns.unshift([d.turn,input]);turns.length=Math.min(4,turns.length);
+ $("history").replaceChildren();
+ if(turns.length>1)turns.slice(1).forEach(([kind,text])=>{const el=add($("history"),"div","");add(el,"span",kind);add(el,"div",text)})
+}
+samples.forEach(([title,value])=>{
+ const btn=add($("tabs"),"button",title);
+ btn.onclick=()=>{clear();btn.setAttribute("aria-pressed",true);render(value);$("query").value=value;edit()}
+});
+$("query").oninput=edit;
+$("form").onsubmit=e=>{e.preventDefault();render($("query").value)};
+$("query").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&!e.shiftKey){e.preventDefault();render($("query").value)}};
+$("clear").onclick=()=>{clear();$("query").focus()};
+$("tabs").firstChild.click();
+</script>
+</html>

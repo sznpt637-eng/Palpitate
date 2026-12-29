@@ -1,0 +1,12 @@
+<resources>
+    <string name="practice_progress">%1$d / %2$d　%3$s</string>
+    <string name="price_access_description">用户确认后在本应用练习页操作指定控件，或按用户要求从所选应用读取一次可见金额。不会记录事件、截图、上传页面或操作第三方控件。</string>
+    <item type="id" name="ride_a"/>
+    <item type="id" name="ride_b"/>
+    <item type="id" name="ride_source"/>
+    <item type="id" name="ride_search"/>
+    <item type="id" name="ride_input"/>
+    <item type="id" name="ride_list"/>
+    <item type="id" name="ride_price"/>
+    <item type="id" name="ride_minutes"/>
+</resources>

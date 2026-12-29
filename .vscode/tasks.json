@@ -1,0 +1,47 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "个人助手：检查手机连接",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}/android-agent/phone.ps1", "Check"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "个人助手：安装到真机并启动",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}/android-agent/phone.ps1", "Install"
+      ],
+      "presentation": { "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "个人助手：无线调试配对",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}/android-agent/phone.ps1", "Pair"
+      ],
+      "presentation": { "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "个人助手：启动 Android 14 模拟器并运行 APK",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}/android-agent/emulator.ps1"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
