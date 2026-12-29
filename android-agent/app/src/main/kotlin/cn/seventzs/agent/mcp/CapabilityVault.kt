@@ -21,22 +21,26 @@ class CapabilityVault internal constructor(
     private val getKey: () -> SecretKey,
     private val eraseKey: () -> Unit
 ) {
-    constructor(context: Context) : this(
-        context.getSharedPreferences("mcp_private", Context.MODE_PRIVATE),
-        { deviceKey() }, { store().deleteEntry(ALIAS) }
+    constructor(context: Context) : this(context, "mcp_private", ALIAS)
+
+    private constructor(context: Context, file: String, alias: String) : this(
+        context.getSharedPreferences(file, Context.MODE_PRIVATE),
+        { deviceKey(alias) }, { store().deleteEntry(alias) }
     )
 
-    private companion object {
+    internal companion object {
+        // Deleting a ride credential must not erase a user’s map session or its encryption key.
+        fun forRides(context: Context) = CapabilityVault(context, "ride_private", "agent.ride.v1")
         const val ALIAS = "agent.mcp.v1"
         const val RECORD = "connection"
         const val IV_BYTES = 12
         const val CIPHER = "AES/GCM/NoPadding"
 
-        fun store() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        fun deviceKey(): SecretKey {
-            (store().getKey(ALIAS, null) as? SecretKey)?.let { return it }
+        private fun store() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        private fun deviceKey(alias: String): SecretKey {
+            (store().getKey(alias, null) as? SecretKey)?.let { return it }
             return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
-                init(KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                     .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                     .build())

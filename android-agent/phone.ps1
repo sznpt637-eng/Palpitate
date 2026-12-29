@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $adb = Join-Path $root '.android-sdk\platform-tools\adb.exe'
-$version = if ($Candidate) { '0.5.9' } else { '0.4.0' }
+$version = if ($Candidate) { '0.6.0' } else { '0.4.0' }
 $apk = Join-Path $root "apk\SeventAgent-v$version.apk"
 
 function Read-PhoneEndpoint([string]$prompt) {

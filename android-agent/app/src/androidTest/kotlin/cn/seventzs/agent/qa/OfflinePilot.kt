@@ -29,6 +29,7 @@ import kotlinx.coroutines.*
  * harness are packaged into the app. Production model/MCP parsers, UI and Keystore run on Android. */
 class OfflinePilot : Instrumentation() {
     private lateinit var fixture:PilotService
+    private lateinit var ride:RidePilot
     private lateinit var host:MainActivity
     private lateinit var directory:ToolDirectory
     private lateinit var agent:Agent
@@ -323,6 +324,9 @@ class OfflinePilot : Instrumentation() {
             agent=Agent(scope,{settings},{},{_,_,_,_-> error("weather not requested")},{error("no launch")},
                 { error("no alarm") },{ ZonedDateTime.parse("2026-12-25T21:00:00+08:00[Asia/Shanghai]") },
                 { _,req -> model.complete(req) },directory)
+            val rideVault=CapabilityVault.forRides(targetContext)
+            agent.rides=RideDesk(scope,rideVault::read,rideVault::save,ride::make,
+                {directory.state.containsSecret(it) || settings.containsKey(it)})
             host.setContent {
                 androidx.compose.runtime.key("cold-route") {
                     Column(Modifier.fillMaxSize()) {
@@ -497,6 +501,7 @@ class OfflinePilot : Instrumentation() {
         check(f.requests==18 && f.calls==10 && f.lists==8 && f.interruptedReads==1)
         check(onUi { !agent.hasTask && agent.card==null })
         checkAutomaticTrip()
+        verifyRideQueries()
         onUi { directory.delete() }
         check(onUi { !agent.hasTask && agent.card==null && agent.lines.none { it.detail.isNotBlank() } })
     }
@@ -567,7 +572,74 @@ class OfflinePilot : Instrumentation() {
         note("14 Three automatic calls, local follow-up, manual mode restored with all 11 grants")
     }
 
+    private fun verifyRideQueries() {
+        note("15 Separate Amap ride profile, explicit estimate and sorted ranges")
+        val previous=onUi { directory.state }
+        check(previous.grants.size==11 && onUi { directory.offered().size==11 })
+        val count=fixture.calls
+        val requests=fixture.requests
+        val desk=onUi { checkNotNull(agent.rides) }
+        val trip="从北京市北邮西门到北京市北京南站，打车多少钱？"
+        typeAndSend(trip)
+        awaitUi("protected ride key input") {
+            desk.visible && !desk.busy && nodes().count { SemanticsActions.SetText in it }==1 &&
+                host.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+        }
+        onUi {
+            val field=nodes().single { SemanticsActions.SetText in it }
+            check(field[SemanticsActions.SetText].action!!.invoke(AnnotatedString(ride.key)))
+        }
+        click("检查工具并保存")
+        awaitUi("review trip on phone before dispatch") {
+            desk.connected && !desk.automatic && find("仅查预估价")!=null &&
+                nodes().filter { SemanticsActions.SetText in it }.map { it[SemanticsProperties.EditableText].text }==
+                    listOf("北京市","北邮西门","北京市","北京南站") &&
+                host.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
+        }
+        check(ride.calls==0 && ride.lists==1 && fixture.requests==requests)
+        screenshot("21-ride-review")
+        click("仅查预估价")
+        awaitUi("price ranges sorted in integer fen") {
+            val p=desk.result as? RideOutcome.Prices
+            p?.items?.firstOrNull()?.fromFen==3820 && p.items.size==3 && ride.calls==1 &&
+                nodes().any { text(it)=="¥58–69" } && nodes().any { text(it)=="本次预估最低" } &&
+                nodes().none { ride.key in text(it) || "private-context" in text(it) }
+        }
+        screenshot("22-ride-prices")
+        click("完整询价免确认")
+        awaitUi("only this planning tool opted in") { desk.automatic && directory.state==previous }
+        click("返回")
+        awaitUi("back to normal chat") {
+            !desk.visible && find("能力 · 11")!=null && directory.state==previous && directory.offered().size==11
+        }
+        typeAndSend(trip)
+        awaitUi("exact one-shot fare with zero new chat tokens") {
+            desk.result is RideOutcome.Prices && ride.calls==2 && !desk.busy
+        }
+        check(ride.lists==1 && fixture.calls==count && fixture.requests==requests)
+        click("管理询价")
+        click("清除打车配置")
+        click("确认清除")
+        awaitUi("cleared independent profile") { !desk.configured && !desk.connected && desk.result==null }
+        click("返回")
+        awaitUi("all original map grants intact") {
+            !desk.visible && find("能力 · 11")!=null && directory.state==previous && directory.offered().size==11
+        }
+        check(CapabilityVault.forRides(targetContext).read()==ServiceState())
+        note("16 Two planner calls only, no ordering, all original map grants preserved")
+    }
+
     private fun runPilot() {
+        ride=RidePilot(suffix)
+        val rideVault=CapabilityVault.forRides(targetContext)
+        val rideStored=rideVault.read()
+        if (rideStored!=ServiceState()) {
+            val prior=rideStored.endpoint
+            check(prior!=null && prior==rideEndpointFor(prior.secret) &&
+                prior.secret.matches(Regex("qa-ride-[a-z0-9]{4,10}")) &&
+                File(targetContext.filesDir,"offline-pilot-marker").exists()) { "Use an empty emulator for ride tests" }
+            rideVault.save(ServiceState())
+        }
         val storage=CapabilityVault(targetContext)
         val previous=storage.read()
         val profiles=listOfNotNull(previous.endpoint)+previous.inactive
@@ -755,8 +827,9 @@ class OfflinePilot : Instrumentation() {
         note("09 Deleted connections, no active grants")
         checkTransitFromColdHome()
         val dir=File(targetContext.getExternalFilesDir(null),"pilot-$suffix")
-        File(dir,"trace.json").writeText(f.evidence())
+        File(dir,"trace.json").writeText(org.json.JSONObject(f.evidence())
+            .put("ridePlannerCalls",ride.calls).put("rideToolLists",ride.lists).toString(2))
         File(targetContext.filesDir,"offline-pilot-marker").delete()
-        note("15 Offline route flow complete, no active grants")
+        note("17 Offline route and ride flows complete, no active grants")
     }
 }

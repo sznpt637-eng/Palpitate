@@ -38,7 +38,7 @@ try {
         $env:SEVENT_SIGN_PASS = [Net.NetworkCredential]::new('',$secret).Password
     }
     $release = 'app\build\outputs\apk\release'
-    $apk = Join-Path $Output 'SeventAgent-v0.5.9.apk'
+    $apk = Join-Path $Output 'SeventAgent-v0.6.0.apk'
     & "$tools\zipalign.exe" -f -P 16 4 "$release\app-release-unsigned.apk" "$release\aligned.apk"
     if ($LASTEXITCODE -ne 0) { throw 'APK alignment failed' }
     & "$tools\apksigner.bat" sign --ks $cert --ks-key-alias personal --ks-pass env:SEVENT_SIGN_PASS --v4-signing-enabled false --out $apk "$release\aligned.apk"

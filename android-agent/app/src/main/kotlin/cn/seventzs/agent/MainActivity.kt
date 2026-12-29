@@ -43,6 +43,8 @@ import cn.seventzs.agent.mcp.RouteKind
 import cn.seventzs.agent.mcp.RoutePage
 import cn.seventzs.agent.mcp.statusLabel
 import cn.seventzs.agent.mcp.McpPreset
+import cn.seventzs.agent.mcp.RideScreen
+import cn.seventzs.agent.mcp.rideIntent
 import cn.seventzs.agent.mcp.endpointError
 import cn.seventzs.agent.semantic.SemanticParser
 
@@ -96,8 +98,17 @@ class MainActivity : ComponentActivity() {
             }
             Surface(Modifier.fillMaxSize(),color=paper) {
                 Column(Modifier.safeDrawingPadding().imePadding()) {
-                    if (capabilities) CapabilityScreen(
+                    val rides=agent.rides
+                    if (rides?.visible==true) CompositionLocalProvider(LocalSaveableStateRegistry provides null) {
+                        RideScreen(rides,window)
+                    }
+                    else if (capabilities) CapabilityScreen(
                         directory, startAdding = addingMcp, startUsbAmap = usbEntry,
+                        onRide=if (rides==null || agent.hasTask) null else ({
+                            usbEntry=false
+                            capabilities=false
+                            rides.open()
+                        }),
                         startRoutePage = routePage, routeKind = routeKind,
                         routeInput = agent.lines.lastOrNull()?.routeRequest.orEmpty(),
                         onExample = if (agent.hasTask || agent.draft.isNotBlank()) null else { example ->
@@ -202,7 +213,7 @@ private fun ColumnScope.Conversation(a: Agent, settings: () -> Unit, demo:()->Un
         } else if(!a.hasTask && Regex("^(请|先|暂时)?(别|不要|不用|不必|禁止)(打开|启动|设|给|帮|叫|打|刷|查|搜|定)").containsMatchIn(a.draft.trim())) {
             a.draft=""
             a.lines+=Line("没有执行操作。")
-        } else if (ready || a.canClarifyRoute(a.draft) || a.routeIssue(a.draft)!=null || blocksTransaction(a.draft)) a.send() else settings()
+        } else if (ready || (a.rides!=null && rideIntent(a.draft)!=null) || a.canClarifyRoute(a.draft) || a.routeIssue(a.draft)!=null || blocksTransaction(a.draft)) a.send() else settings()
     }
     Row(Modifier.fillMaxWidth().padding(start=20.dp, end=8.dp,top=8.dp,bottom=6.dp),
         verticalAlignment=Alignment.CenterVertically) {
@@ -301,6 +312,13 @@ private fun ColumnScope.Conversation(a: Agent, settings: () -> Unit, demo:()->Un
                             val page = a.routeIssue(subwayExample)?.page ?: RoutePage.CURRENT
                             OutlinedButton(onClick={ routeTools(page, RouteKind.TRANSIT) },enabled=!refreshing) { Text("配置地铁查询") }
                         }
+                    }
+                }
+                a.rides?.let { desk ->
+                    OutlinedButton(onClick={ desk.open() },enabled=!a.hasTask && !refreshing,
+                        modifier=Modifier.fillMaxWidth()) {
+                        Text("打车询价")
+                        Text("  ·  高德",fontWeight=FontWeight.Normal)
                     }
                 }
                 Spacer(Modifier.height(4.dp))
@@ -618,7 +636,7 @@ private fun ColumnScope.Setup(a: Agent, close: () -> Unit) {
             Text("小米天气取决于系统是否允许读取。网络天气会查询指定城市，预报结果会交给模型判断。",color=muted,fontSize=13.sp)
             Field("高德 Web 服务 Key（可选）",s.amapKey,true) { edit(s.copy(amapKey=it.trim())) }
         }
-        Text("个人助手  0.5.9    ·    基于小满（MIT）\n天气数据  Open-Meteo.com  ·  GeoNames",color=muted,fontSize=12.sp)
+        Text("个人助手  0.6.0    ·    基于小满（MIT）\n天气数据  Open-Meteo.com  ·  GeoNames",color=muted,fontSize=12.sp)
         Spacer(Modifier.height(8.dp))
     }
     Surface(color=Color.White) {

@@ -12,8 +12,8 @@ android {
         minSdk = 30
         targetSdk = 35
         testInstrumentationRunner = "cn.seventzs.agent.qa.OfflinePilot"
-        versionCode = 16
-        versionName = "0.5.9"
+        versionCode = 17
+        versionName = "0.6.0"
     }
     if (providers.gradleProperty("candidateTest").isPresent) testBuildType = "release"
     compileOptions {

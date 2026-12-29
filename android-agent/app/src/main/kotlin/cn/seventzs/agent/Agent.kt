@@ -59,6 +59,8 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
     }, services::save, ::createMcpClient, ::onToolsChanged)
     private fun createMcpClient(endpoint: Endpoint): HttpMcpClient {
         checkMcpCredentials(endpoint, agent.config)
+        if (listOf(endpoint.secret,endpoint.url,endpoint.label).any { agent.rides?.containsSecret(it)==true })
+            throw Problem("打车凭据仅限高德打车询价。")
         return HttpMcpClient(endpoint)
     }
     private fun onToolsChanged() = agent.onToolsChanged()
@@ -68,6 +70,10 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
         openDouyin = ::requestDouyin,
         sendAlarm = ::requestClock, remote = directory)
     init {
+        val rideVault=CapabilityVault.forRides(app)
+        agent.rides=RideDesk(viewModelScope,rideVault::read,rideVault::save,
+            { endpoint -> HttpMcpClient(endpoint) },
+            { text -> directory.state.containsSecret(text) || agent.config.containsKey(text) })
         if (serviceReadFailed) agent.lines += Line("无法解密原服务，已停用。请前往「能力」重新配置。",error=true)
     }
 
@@ -122,7 +128,8 @@ class Agent(
         private set
     val hasSuggestion get()=following && session?.suggestion!=null
     fun elapsedMillis() = (elapsedRealtime()-began).coerceAtLeast(0)
-    fun hasSecret(input:String)=config.containsKey(input) ||
+    internal var rides:RideDesk?=null
+    fun hasSecret(input:String)=config.containsKey(input) || rides?.containsSecret(input)==true ||
         remote?.state?.containsSecret(input) == true
     fun onToolsChanged() {
         stop("能力发生变化，原任务已停止。请检查授权并按需刷新工具。")
@@ -297,8 +304,10 @@ class Agent(
     // Use the same guard for probes and saves. An inactive service still owns its credential.
     fun validateConfig(s: Settings): String? {
         s.validate()?.let { return it }
-        val saved = remote?.state ?: return null
         val modelFields = listOf(s.token, s.visionToken, s.url, s.visionUrl, s.model, s.visionModel)
+        if ((modelFields + s.amapKey).any { rides?.containsSecret(it)==true })
+            return "打车凭据仅限高德打车询价。"
+        val saved = remote?.state ?: return null
         if (modelFields.any(saved::containsSecret)) return "请勿将已保存的 MCP 凭据填入模型配置。"
         if (saved.profiles.any { it.secret.isNotBlank() && it.secret in s.amapKey &&
                 (it.url != McpPreset.AMAP.url || it.auth != Auth.QUERY_KEY || it.secret != s.amapKey) })
@@ -544,6 +553,20 @@ class Agent(
         }
         if(input.length>1500) { lines+=Line("请将单次输入缩短到 1500 字以内。",error=true); return }
         val transaction=blocksTransaction(input)
+        val desk=rides
+        if (!transaction && desk!=null) {
+            val fare=rideIntent(input)
+            if (fare!=null) {
+                if (hasTask) {
+                    lines+=Line("请先结束当前任务，再查打车价格。")
+                    return
+                }
+                failed=null
+                draft=""
+                desk.open(fare.trip,fromChat=fare.direct)
+                return
+            }
+        }
         if (!transaction && localTransitFollowUp(input)) return
         if (transitOptions.isNotEmpty()) {
             draft = ""

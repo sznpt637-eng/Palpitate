@@ -53,6 +53,7 @@ internal fun CapabilityScreen(
     routeKind: RouteKind? = null,
     routeInput: String = "",
     onExample: ((String) -> Unit)? = null,
+    onRide: (() -> Unit)? = null,
     close: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -215,7 +216,7 @@ internal fun CapabilityScreen(
                     item {
                         PresetChoices(
                             state.endpoint?.url, state.inactive.map { it.url },
-                            onSaved = { show(CapabilityView.SAVED) }, onPick = ::prepare
+                            onSaved = { show(CapabilityView.SAVED) }, onPick = ::prepare, onRide = onRide
                         )
                     }
                 } else if (view == CapabilityView.SAVED) {
@@ -392,11 +393,16 @@ internal fun CapabilityScreen(
 @Composable
 internal fun PresetChoices(
     currentUrl: String?, savedUrls: List<String>,
-    onSaved: () -> Unit, onPick: (McpPreset?) -> Unit
+    onSaved: () -> Unit, onPick: (McpPreset?) -> Unit, onRide: (() -> Unit)? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("添加 MCP", fontSize = 23.sp, fontWeight = FontWeight.Bold)
         Caption("选一项自动填写地址和认证方式，或添加自定义服务。点击检查前不会联网。")
+        if (onRide!=null) Panel {
+            Text("高德打车",fontSize=18.sp,fontWeight=FontWeight.Bold)
+            Caption("独立询价，保留地图授权。只查车型和预估价，不下单。")
+            OutlinedButton(onClick=onRide) { Text("打车询价") }
+        }
         for (choice in McpPreset.entries) {
             Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {

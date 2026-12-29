@@ -77,7 +77,7 @@ class HttpMcpClient(
         val start = post(null, "initialize", buildJsonObject {
             put("protocolVersion",versions.first())
             putJsonObject("capabilities") {}
-            putJsonObject("clientInfo") { put("name","SeventAgent"); put("version","0.5.9") }
+            putJsonObject("clientInfo") { put("name","SeventAgent"); put("version","0.6.0") }
         })
         val protocol = versions.find { start.result["protocolVersion"] == JsonPrimitive(it) }
             ?: throw Problem("不支持此 MCP 协议版本，请更换服务或检查地址。")

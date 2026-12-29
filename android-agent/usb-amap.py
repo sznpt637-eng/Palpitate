@@ -113,11 +113,12 @@ def verify_app(shell, file, upgrade=False):
                 "未找到预期的安装包路径。")
         return shell("sha256sum", path[len("package:"):]).split()[0]
     candidate = hashlib.sha256(file.read_bytes()).hexdigest()
-    require(candidate == "9d5b587536f8c23c9007e2374a5f2d9b1e79da53eb2c724a9c1d9204e1c2405b",
-            "当前工具仅支持已验收的 v0.5.9。")
+    require(candidate == "2adfbadc9a4053198237e3f645aab8ef565cf76e25a64794c2ae3c4c43d900ef",
+            "当前工具仅支持已验收的 v0.6.0。")
     device_digest = installed_hash()
     if device_digest != candidate and upgrade:
         require(device_digest in {
+            "9d5b587536f8c23c9007e2374a5f2d9b1e79da53eb2c724a9c1d9204e1c2405b",
             "0b00ca414eba6353f51bc958e8c3cea1b61fd63379d1a0f51813536ebc8376b1",
             "eb8444c282ed65515427f9fe0568d5d4ef45c5582fc219337be8a845f60e0b21",
             "fd29eb21d9333526e713206d3dad5b251802afd38fa6b80d7e7086d037c21f07",
@@ -127,8 +128,8 @@ def verify_app(shell, file, upgrade=False):
             "b880abadc7739eafbfc760bf7536ab54606d8d38196c3210d6c0a88a3c0d1ea8",
             "12482b450cf4030fe4824eb72765dcd776d3d43578221d9aa5d86c864f45c0b2",
         },
-                "只允许从已验收的 v0.5.1、v0.5.2、v0.5.3、v0.5.4、v0.5.5、v0.5.6、v0.5.7 或 v0.5.8 覆盖更新。其他版本请先单独核对。")
-        print("正在覆盖更新个人助手到 v0.5.9，不会卸载旧版。请在手机核对安装提示。", flush=True)
+                "只允许从已验收的 v0.5.1、v0.5.2、v0.5.3、v0.5.4、v0.5.5、v0.5.6、v0.5.7、v0.5.8 或 v0.5.9 覆盖更新。其他版本请先单独核对。")
+        print("正在覆盖更新个人助手到 v0.6.0，不会卸载旧版。请在手机核对安装提示。", flush=True)
         require("Success" in shell.install_release(file), "安装未完成，没有读取密钥。")
         device_digest = installed_hash()
     require(device_digest == candidate, "手机安装版本与电脑不一致，请先核对并升级。")
@@ -173,13 +174,13 @@ def main():
     group.add_argument("--clipboard", action="store_true")
     group.add_argument("--menu", action="store_true")
     group.add_argument("--test-emulator", action="store_true")
-    parser.add_argument("--install", action="store_true", help="只允许已验收的 v0.5.1、v0.5.2、v0.5.3、v0.5.4、v0.5.5、v0.5.6、v0.5.7 或 v0.5.8 升级至 v0.5.9")
-    parser.add_argument("--apk", type=Path, default=ROOT / "apk" / "SeventAgent-v0.5.9.apk")
+    parser.add_argument("--install", action="store_true", help="只允许已验收的 v0.5.1、v0.5.2、v0.5.3、v0.5.4、v0.5.5、v0.5.6、v0.5.7、v0.5.8 或 v0.5.9 升级至 v0.6.0")
+    parser.add_argument("--apk", type=Path, default=ROOT / "apk" / "SeventAgent-v0.6.0.apk")
     args = parser.parse_args()
     if args.menu:
-        print("个人助手 v0.5.9   高德地图 USB 导入")
+        print("个人助手 v0.6.0   高德地图 USB 导入")
         print("请解锁 Redmi K70 Ultra，用数据线接入并允许这台电脑调试。")
-        print("此工具可从本项目 v0.5.1、v0.5.2、v0.5.3、v0.5.4、v0.5.5、v0.5.6、v0.5.7 或 v0.5.8 覆盖升级至 v0.5.9，会关闭助手未保存的草稿。")
+        print("此工具可从本项目 v0.5.1、v0.5.2、v0.5.3、v0.5.4、v0.5.5、v0.5.6、v0.5.7、v0.5.8 或 v0.5.9 覆盖升级至 v0.6.0，会关闭助手未保存的草稿。")
         print("只会填入高德密钥，联网、保存和授权均由你在手机上确认。")
         print("[1] 本地隐藏输入密钥。请等输入提示后再粘贴。")
         print("[2] 读取当前剪贴板。请先复制高德 Web 服务 Key。")

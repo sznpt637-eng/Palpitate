@@ -48,7 +48,8 @@ try {
         @($trace.events | Where-Object event -eq 'interruptedRead').Count -ne 1 -or
         @($trace.events | Where-Object event -eq 'scriptedModel').Count -ne 21 -or
         @($trace.events | Where-Object previousToolResultChecked -eq $true).Count -ne 9 -or
-        @(Get-ChildItem -LiteralPath $folder -Filter '*.png' -File).Count -ne 32) {
+        $trace.ridePlannerCalls -ne 2 -or $trace.rideToolLists -ne 1 -or
+        @(Get-ChildItem -LiteralPath $folder -Filter '*.png' -File).Count -ne 34) {
         throw "Missing or inconsistent fixture evidence. See $folder"
     }
     $onDevice = (& $adb -s $serial shell pm path $package | Select-Object -First 1).Trim() -replace '^package:',''
