@@ -8,13 +8,9 @@
 /.vscode/*
 !/.vscode/tasks.json
 !/.vscode/extensions.json
-!/output/
-/output/*
-!/output/docs/
-/output/docs/*
-!/output/docs/安卓个人Agent-PRD-v0.2.md
-!/output/docs/安卓个人Agent-v0.5.0-验收清单.csv
-!/output/docs/安卓个人Agent-v0.5.9-只读免确认需求补充.md
+!/docs/
+/docs/*
+!/docs/PRD.md
 
 # Local notes, machine configuration, temporary outputs, backups and secrets.
 /android-agent/交付记录.md
