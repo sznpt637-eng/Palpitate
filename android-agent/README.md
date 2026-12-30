@@ -41,7 +41,7 @@ MCP 是助手获取远程工具清单并调用工具的协议。点首页「添�
 
 ## 高德打车询价
 
-仅 [0.6.0 开发分支](https://github.com/sznpt637-eng/creater/tree/feature/amap-ride-quotes)提供。以下是接入步骤，实际账号权限、可用车型及价格格式仍需在线验证。
+仅 [0.6.0 开发分支](https://github.com/sznpt637-eng/Palpitate/tree/feature/amap-ride-quotes)提供。以下是接入步骤，实际账号权限、可用车型及价格格式仍需在线验证。
 
 1. 打开「打车询价」，填写独立的高德 Web 服务 Key。不要复用地图、天气或模型密钥。点「检查工具并保存」，重启后点「刷新询价工具」。检查时不提交地点。
 2. 填写起终点城市和具体地点，或从聊天输入「从北京市北邮西门到北京市北京南站，打车多少钱？」。核对后点「仅查预估价」。若要求选点，补全校区、门或站口再查。
@@ -114,7 +114,7 @@ Windows 真机脚本使用仓库根目录的 `.android-sdk` 和 `apk`。以下�
 | 服务发现、授权和调用 | [Transport.kt](app/src/main/kotlin/cn/seventzs/agent/mcp/Transport.kt)、[Directory.kt](app/src/main/kotlin/cn/seventzs/agent/mcp/Directory.kt)、[参数校验](app/src/main/kotlin/cn/seventzs/agent/mcp/DirectoryArguments.kt) |
 | 追问与路线方案 | [短句追问](app/src/main/kotlin/cn/seventzs/agent/RouteClarification.kt)、[公交解析](app/src/main/kotlin/cn/seventzs/agent/AmapTransit.kt)、[本地问答](app/src/main/kotlin/cn/seventzs/agent/TransitQuestions.kt) |
 | 计算、重试和系统交接 | [DurationPlan.kt](app/src/main/kotlin/cn/seventzs/agent/DurationPlan.kt)、[JourneyPlanner.kt](app/src/main/kotlin/cn/seventzs/agent/JourneyPlanner.kt)、[时钟接口](app/src/main/kotlin/dev/xiaoman/hands/AppLinks.kt) |
-| 0.6.0 询价 | 开发分支的 [mcp 目录](https://github.com/sznpt637-eng/creater/tree/feature/amap-ride-quotes/android-agent/app/src/main/kotlin/cn/seventzs/agent/mcp) 中，`RideIntent` 识别问法，`RideDesk` 管理会话，`RideContract` 核对工具，`RideOutcome` 解析金额。 |
+| 0.6.0 询价 | 开发分支的 [mcp 目录](https://github.com/sznpt637-eng/Palpitate/tree/feature/amap-ride-quotes/android-agent/app/src/main/kotlin/cn/seventzs/agent/mcp) 中，`RideIntent` 识别问法，`RideDesk` 管理会话，`RideContract` 核对工具，`RideOutcome` 解析金额。 |
 
 ### 接入限制
 
