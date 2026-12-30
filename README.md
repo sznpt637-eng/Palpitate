@@ -1,4 +1,4 @@
-# 个人助手 · SeventAgent
+# Palpitate · 安卓个人助手
 
 用中文查询路线、比较公交方案，再根据到达时刻倒推出门和起床时间。确认后，可以把闹钟请求交给 Android 系统时钟。应用也支持聊天、天气、打开本机应用和网页搜索。模型与远程工具由使用者自行配置。
 
@@ -8,16 +8,16 @@
 
 | 分支 | 版本 | 适合做什么 |
 | --- | --- | --- |
-| [main](https://github.com/sznpt637-eng/creater/tree/main) | 0.5.9 | 使用地图、方案追问、闹钟和可选的只读工具免确认 |
-| [feature/amap-ride-quotes](https://github.com/sznpt637-eng/creater/tree/feature/amap-ride-quotes) | 0.6.0 | 在上述功能上试用独立的高德打车询价。已用模拟报价验证，真实服务与真机待验收 |
+| [main](https://github.com/sznpt637-eng/Palpitate/tree/main) | 0.5.9 | 使用地图、方案追问、闹钟和可选的只读工具免确认 |
+| [feature/amap-ride-quotes](https://github.com/sznpt637-eng/Palpitate/tree/feature/amap-ride-quotes) | 0.6.0 | 在上述功能上试用独立的高德打车询价。已用模拟报价验证，真实服务与真机待验收 |
 
-两个版本都不代叫车、下单或付款。仓库提供源码，不含个人签名、API Key 或预编译 APK。
+手机上显示的应用名为「个人助手」，签名包文件名沿用 `SeventAgent`。两个版本都不代叫车、下单或付款。仓库提供源码，不含个人签名、API Key 或预编译 APK。
 
 ## 从源码运行
 
 本项目使用 JDK 21、Android SDK Platform 35 和 Build Tools 35.0.0 验证构建。设置 `ANDROID_HOME`，或用 Android Studio 打开 `android-agent` 并配置 SDK。最低运行版本为 Android 11。
 
-用 `git clone https://github.com/sznpt637-eng/creater.git` 下载源码，在仓库根目录打开 PowerShell。默认使用主分支。若要体验打车询价，先执行 `git switch feature/amap-ride-quotes`。首次构建需要下载依赖。
+用 `git clone https://github.com/sznpt637-eng/Palpitate.git` 下载源码，在仓库根目录打开 PowerShell。默认使用主分支。若要体验打车询价，先执行 `git switch feature/amap-ride-quotes`。首次构建需要下载依赖。
 
 ```powershell
 Set-Location android-agent
